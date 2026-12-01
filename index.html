@@ -199,6 +199,24 @@ try {
       r.name = normalizeSavedTitle(r.name);
       if(r.time) r.time = normalizeSavedTitle(r.time);
       if(r.tip) r.tip = normalizeSavedTitle(r.tip);
+      var n=String(r.name||'').toLowerCase();
+      if(!r.icon || r.icon==='🍳'){
+        if(/찌개|전골|국$|국물|탕$/.test(n)) r.icon='🍲';
+        else if(/볶음밥|덮밥|비빔밥|주먹밥|밥$/.test(n)) r.icon='🍚';
+        else if(/파스타|스파게티|우동|라면|국수|면/.test(n)) r.icon='🍜';
+        else if(/샐러드/.test(n)) r.icon='🥗';
+        else if(/김치|무침|나물/.test(n)) r.icon='🥬';
+        else if(/구이|스테이크|불고기|갈비|고기|치킨|돈까스/.test(n)) r.icon='🥩';
+        else if(/조림|감자|고구마/.test(n)) r.icon='🥔';
+        else if(/계란|달걀|오믈렛|토스트|샌드위치/.test(n)) r.icon='🍳';
+        else if(/카레/.test(n)) r.icon='🍛';
+        else if(/빵|케이크|쿠키|디저트|푸딩/.test(n)) r.icon='🧁';
+        else if(/만두|전$|튀김/.test(n)) r.icon='🥟';
+        else r.icon='🍽️';
+      }
+      if(!r.desc || r.desc==='내가 저장한 레시피'){
+        r.desc=r.name+'의 맛을 살린 집밥 레시피예요. 재료와 조리 순서를 따라 차근차근 만들어 보세요.';
+      }
       return r;
     }).filter(function(r){
       var k = savedTitleKey(r.name);
