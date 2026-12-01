@@ -782,7 +782,7 @@ window.savePastedRecipe = function(){
       }
     }
   }
-  name=clean(name).replace(/^🍳\s*/,'').replace(/^(요리 이름|메뉴)\s*[:：]\s*/i,'')||'새 레시피';
+  name=clean(name).replace(/^(요리 이름|메뉴)\s*[:：]\s*/i,'').replace(/^[^\p{L}\p{N}]+/u,'').trim()||'새 레시피';
   m=raw.match(/(?:👥\s*)?(?:인분)\s*[:：]?\s*(\d+)\s*인분/i)||raw.match(/(\d+)\s*인분/i);
   if(m)serving=Math.max(1,parseInt(m[1],10)||2);
   m=raw.match(/(?:⏱\s*)?(?:예상\s*)?(?:조리\s*)?(?:시간|소요시간)\s*[:：]?\s*(?:약\s*)?([^\r\n]+)/i);
