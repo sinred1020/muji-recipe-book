@@ -354,7 +354,15 @@ ${request||'없음'}
 ⭐ 난이도: 초급
 
 [한 줄 소개]
-이 요리의 맛과 특징을 1~2문장으로 소개해줘. 레시피 카드에 표시할 문장이야.
+기존 레시피 카드와 말투를 반드시 통일해줘. 짧고 편안한 집밥 소개 문장 한 문장으로 작성하고, 과장되거나 광고 같은 표현은 쓰지 마.
+기존 카드 문구 예시:
+- 스팸과 감자로 만드는 진하고 칼칼한 밥도둑.
+- 콩나물 하나로 시원하고 칼칼하게.
+- 김치와 스팸으로 만드는 든든한 2인분 찌개.
+- 아삭아삭해서 밥 한 공기가 순식간에 사라져요.
+- 감자 하나로 만드는 달달짭짤한 밥반찬.
+- 냄비 없이 폭신폭신하게 만드는 초간단 계란찜.
+요리의 핵심 재료, 맛, 식감을 살려 위 예시처럼 자연스럽고 담백하게 써줘. 보통 20~35자 정도로 짧게 작성해줘.
 
 [재료]
 - 재료명: 정확한 양
@@ -805,7 +813,7 @@ window.savePastedRecipe = function(){
   ingredients=ingredients.filter(function(x){return x&&!/^(인분|조리시간|난이도)\s*[:：]/i.test(x);});
   steps=steps.filter(Boolean);tips=tips.filter(Boolean);
   if(!ingredients.length||!steps.length){alert('재료 또는 조리순서를 정확히 찾지 못했어요. [재료], [만드는 법] 항목이 있는 레시피 전체를 붙여넣어 주세요 😊');return;}
-  if(!desc)desc=name+'의 맛을 살린 집밥 레시피예요. 재료와 조리 순서를 따라 차근차근 만들어 보세요.';
+  if(!desc)desc=name+'으로 만드는 간단하고 든든한 집밥 메뉴.';
   var custom=[];
   try{custom=JSON.parse(localStorage.getItem('mujiCustomRecipes')||'[]');if(!Array.isArray(custom))custom=[];}catch(e){custom=[];}
   var key=titleKey(name);custom=custom.filter(function(r){return titleKey(r.name||'')!==key;});
