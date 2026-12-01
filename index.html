@@ -174,6 +174,25 @@ const recipes=[
 {id:15,cat:"국·찌개",icon:"🫘",name:"초보 된장찌개",time:"25분",level:"초보",desc:"된장 하나만 잘 풀어도 집밥 느낌이 나는 기본 찌개.",ingredients:["물 650ml","된장 2큰술","감자 1개","애호박 1/2개","양파 1/2개","두부 1/2모","다진 마늘 1/2큰술","대파 1/2대","고춧가루 1/2큰술(선택)"],steps:["물 650ml에 된장을 잘 풀고 끓여요.","감자와 양파를 넣고 8~10분 끓여요.","애호박과 다진 마늘을 넣고 5분 끓여요.","두부와 대파를 넣고 3~5분 더 끓여요.","원하면 고춧가루를 넣고 간을 봐요. 부족하면 된장을 아주 조금 추가해요."],tip:"된장은 제품마다 짠 정도가 달라서 처음부터 많이 넣지 말고 마지막에 간을 맞춰요."}
 ];
 
+function makeConsistentIntro(name, ingredients, desc){
+  var text=String(desc||'').trim();
+  var needsRewrite=!text || /(이에요|예요|할 수 있어요|만들어 보세요|해보세요|재료와 조리 순서|레스토랑처럼|풍미를 더한|특별한 재료)/.test(text) || text.length>55;
+  if(!needsRewrite) return text;
+  var n=String(name||'').replace(/\s+/g,'').toLowerCase();
+  var list=Array.isArray(ingredients)?ingredients:[];
+  if(n.indexOf('토마토파스타')>=0 || (n.indexOf('파스타')>=0 && list.some(function(x){return /토마토소스/.test(x); }))){
+    return '토마토소스와 마늘로 만드는 새콤달콤한 기본 파스타.';
+  }
+  if(n.indexOf('차돌숙주볶음')>=0) return '차돌박이와 숙주로 만드는 고소하고 아삭한 볶음 요리.';
+  if(n.indexOf('김계란말이')>=0) return '김과 계란으로 만드는 고소하고 부드러운 밑반찬.';
+  var names=list.map(function(x){
+    return String(x||'').replace(/^[-•●▪◦\s]+/,'').replace(/\s*(약\s*)?\d+(\.\d+)?\s*(g|kg|ml|l|개|쪽|장|큰술|작은술|컵|공기|줌|꼬집|대|모|캔|봉|팩).*$/i,'').trim();
+  }).filter(function(x){return x && !/^(물|소금|후추|식용유|참기름|깨|설탕)$/.test(x);});
+  var a=names[0]||String(name||'집밥');
+  var b=names[1];
+  return b ? a+'와 '+b+'로 만드는 '+String(name||'집밥 메뉴')+'.' : a+'로 만드는 간단한 집밥 메뉴.';
+}
+
 // 기존 테스트용 내 레시피를 한 번만 초기화
 if(localStorage.getItem("mujiCustomRecipesReset_v1")!=="done"){
   localStorage.removeItem("mujiCustomRecipes");
@@ -215,9 +234,7 @@ try {
         else if(/만두|전$|튀김/.test(n)) r.icon='🥟';
         else r.icon='🍽️';
       }
-      if(!r.desc || r.desc==='내가 저장한 레시피'){
-        r.desc=r.name+'의 맛을 살린 집밥 레시피예요. 재료와 조리 순서를 따라 차근차근 만들어 보세요.';
-      }
+      r.desc=makeConsistentIntro(r.name,r.ingredients,r.desc);
       return r;
     }).filter(function(r){
       var k = savedTitleKey(r.name);
@@ -818,7 +835,7 @@ window.savePastedRecipe = function(){
   ingredients=ingredients.filter(function(x){return x&&!/^(인분|조리시간|난이도)\s*[:：]/i.test(x);});
   steps=steps.filter(Boolean);tips=tips.filter(Boolean);
   if(!ingredients.length||!steps.length){alert('재료 또는 조리순서를 정확히 찾지 못했어요. [재료], [만드는 법] 항목이 있는 레시피 전체를 붙여넣어 주세요 😊');return;}
-  if(!desc)desc=name+'으로 만드는 간단하고 든든한 집밥 메뉴.';
+  desc=makeConsistentIntro(name,ingredients,desc);
   var custom=[];
   try{custom=JSON.parse(localStorage.getItem('mujiCustomRecipes')||'[]');if(!Array.isArray(custom))custom=[];}catch(e){custom=[];}
   var key=titleKey(name);custom=custom.filter(function(r){return titleKey(r.name||'')!==key;});
