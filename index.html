@@ -328,31 +328,34 @@ ${servings}인분
 [추가 요청]
 ${request||'없음'}
 
-반드시 다음 형식으로 작성해줘.
+반드시 아래 형식을 그대로 지켜서 작성해줘. 제목이나 항목을 생략하거나 순서를 바꾸지 마.
 
-🍳 요리 이름
-👥 ${servings}인분
-⏱ 예상 조리시간
-⭐ 난이도
+🍳 요리 이름: 메뉴명
+👥 인분: ${servings}인분
+⏱ 조리시간: 약 20분
+⭐ 난이도: 초급
+
+[한 줄 소개]
+이 요리의 맛과 특징을 1~2문장으로 소개해줘. 레시피 카드에 표시할 문장이야.
 
 [재료]
-- 재료명: 양
+- 재료명: 정확한 양
 
 [양념]
-- 양념명: 양
+- 양념명: 정확한 양
 
 [만드는 법]
-1. 초보자가 이해하기 쉽게 구체적으로 설명
-2. 불 세기와 대략적인 시간을 함께 표시
-3. 다음 단계로 넘어가는 기준을 설명
-4. 마지막에 간을 보고 조절하는 방법 설명
+1. 초보자도 따라 할 수 있도록 구체적으로 설명해줘.
+2. 각 단계에 불 세기와 대략적인 시간을 표시해줘.
+3. 다음 단계로 넘어갈 수 있는 재료의 상태도 설명해줘.
+4. 마지막에는 맛을 보고 간을 조절하는 방법을 알려줘.
 
 [초보자 팁]
-실수하기 쉬운 부분 2~3개
+- 실수하기 쉬운 부분이나 대체 재료 등 실용적인 팁 2~3개
 
-실제 ${servings}인분에 충분한 양으로 작성하고 계량은 g/ml/큰술/작은술/개 등으로 통일해줘.
-없는 재료를 꼭 사야 한다면 '추가 구매 재료'로 따로 표시해줘.
-너무 복잡한 조리법은 피하고 집에서 쉽게 만들 수 있게 해줘.`;
+실제 ${servings}인분 기준으로 충분한 양을 작성하고 g/ml/큰술/작은술/개 등으로 계량해줘.
+가지고 있지 않은 재료는 임의로 있다고 가정하지 말고, 꼭 필요하면 [추가 구매 재료] 항목으로 따로 표시해줘.
+레시피 본문 외의 인사말이나 설명은 쓰지 말아줘.`;
   document.getElementById('aiPromptText').value=prompt;
   document.getElementById('aiPromptBox').style.display='block';
 }
@@ -726,136 +729,76 @@ window.savePastedRecipe = function(){
   var box=document.getElementById('pasteRecipeText');
   var raw=box ? box.value.trim() : '';
   if(!raw){ alert('레시피를 붙여넣어 주세요 😊'); return; }
-
   function clean(s){
-    return String(s)
-      .replace(/[\u200B-\u200D\uFEFF]/g,'')
-      .replace(/\u00A0/g,' ')
-      .replace(/\\/g,'')
-      .replace(/^\s*[•●▪◦\-]+\s*/,'')
-      .replace(/^\s*\d+[.)]\s*/,'')
-      .replace(/^#+\s*/,'')
-      .replace(/^🍳\s*/,'')
-      .replace(/^\*+\s*/,'').replace(/\s*\*+$/,'')
-      .replace(/^_+\s*/,'').replace(/\s*_+$/,'')
-      .trim();
+    return String(s||'').replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\u00A0/g,' ')
+      .replace(/^\s*#+\s*/,'').replace(/^\s*[•●▪◦\-]+\s*/,'').replace(/^\s*\d+[.)、]\s*/,'')
+      .replace(/^\*\*(.*?)\*\*$/,'$1').replace(/^__(.*?)__$/,'$1')
+      .replace(/^\*+\s*/,'').replace(/\s*\*+$/,'').replace(/^_+\s*/,'').replace(/\s*_+$/,'').trim();
   }
-  function titleKey(s){
-    return clean(s).replace(/[🍳📌]/g,'').replace(/[\s\u00A0]+/g,' ').trim().toLowerCase();
+  function heading(s){return clean(s).replace(/^\[|\]$/g,'').replace(/^【|】$/g,'').replace(/[:：]$/,'').replace(/[🍳📌📝]/g,'').trim().toLowerCase();}
+  function titleKey(s){return clean(s).replace(/[🍳📌]/g,'').replace(/[\s\u00A0]+/g,' ').trim().toLowerCase();}
+  function iconFor(name){
+    var n=name.toLowerCase();
+    if(/찌개|전골|국$|국물|탕$/.test(n))return '🍲';
+    if(/볶음밥|덮밥|비빔밥|주먹밥|밥$/.test(n))return '🍚';
+    if(/파스타|스파게티|우동|라면|국수|면/.test(n))return '🍜';
+    if(/샐러드/.test(n))return '🥗';
+    if(/김치|무침|나물/.test(n))return '🥬';
+    if(/구이|스테이크|불고기|갈비|고기|치킨|돈까스/.test(n))return '🥩';
+    if(/조림|감자|고구마/.test(n))return '🥔';
+    if(/계란|달걀|오믈렛|토스트|샌드위치/.test(n))return '🍳';
+    if(/카레/.test(n))return '🍛';
+    if(/빵|케이크|쿠키|디저트|푸딩/.test(n))return '🧁';
+    if(/만두|전$|튀김/.test(n))return '🥟';
+    return '🍽️';
   }
-
-  var lines=raw.split(/\r?\n/).map(clean).filter(function(x){return x;});
-  var text=lines.join('\n');
-
-  var name='';
-  var m=text.match(/(?:요리\s*이름|레시피\s*이름|메뉴)\s*[:：]\s*(.+)/i);
-  if(m) name=clean(m[1]);
+  var lines=raw.split(/\r?\n/).map(clean).filter(Boolean);
+  var name='',desc='',time='시간 미정',level='초보',serving=2;
+  var m=raw.match(/(?:🍳\s*)?(?:요리\s*이름|레시피\s*이름|메뉴)\s*[:：]\s*([^\r\n]+)/i);
+  if(m)name=clean(m[1]);
   if(!name){
     for(var a=0;a<lines.length;a++){
-      if(/^🍳/.test(lines[a]) || /^#+/.test(lines[a])){
-        name=clean(lines[a]); break;
+      var candidate=clean(lines[a]).replace(/^🍳\s*/,'');
+      if(candidate && !/^(인분|조리시간|예상 조리시간|난이도|한 줄 소개|간단 소개|소개)$/.test(heading(candidate)) && !/^\[/.test(candidate) && !/^(👥|⏱|⭐)/.test(candidate)){
+        name=candidate;break;
       }
     }
   }
-  if(!name){
-    name=clean(lines[0]||'새 레시피');
-  }
-  name=clean(name).replace(/^\*+|\*+$/g,'').trim();
-
-  m=text.match(/(?:👥\s*)?(\d+)\s*인분/);
-  var serving=m ? parseInt(m[1],10) : 2;
-  if(!serving || serving<1) serving=2;
-
-  m=text.match(/(?:⏱\s*)?(?:예상\s*)?(?:조리\s*)?(?:시간|소요시간)\s*[:：]?\s*(?:약\s*)?([^\n]+)/i);
-  var time=m ? clean(m[1]) : '시간 미정';
-
-  m=text.match(/(?:난이도|레벨)\s*[:：]?\s*(쉬움|보통|어려움|초급|중급|상급|[★☆]+)/i);
-  var level=m ? clean(m[1]) : '초보';
-
-  var section='';
-  var ingredients=[], steps=[], tips=[];
+  name=clean(name).replace(/^🍳\s*/,'').replace(/^(요리 이름|메뉴)\s*[:：]\s*/i,'')||'새 레시피';
+  m=raw.match(/(?:👥\s*)?(?:인분)\s*[:：]?\s*(\d+)\s*인분/i)||raw.match(/(\d+)\s*인분/i);
+  if(m)serving=Math.max(1,parseInt(m[1],10)||2);
+  m=raw.match(/(?:⏱\s*)?(?:예상\s*)?(?:조리\s*)?(?:시간|소요시간)\s*[:：]?\s*(?:약\s*)?([^\r\n]+)/i);
+  if(m)time=clean(m[1]);
+  m=raw.match(/(?:⭐\s*)?(?:난이도|레벨)\s*[:：]?\s*([^\r\n]+)/i);
+  if(m)level=clean(m[1]);
+  var section='',ingredients=[],steps=[],tips=[];
   for(var i=0;i<lines.length;i++){
-    var line=lines[i];
-    var h=clean(line).replace(/^\[|\]$/g,'').replace(/^\*+|\*+$/g,'').trim().toLowerCase();
-    if(h==='재료' || h==='재료 준비' || h==='재료 및 양념' || h==='재료 목록' || h==='양념' || h==='양념장'){ section='i'; continue; }
-    if(h==='만드는 법' || h==='만드는 방법' || h==='조리 순서' || h==='조리법' || h==='요리 과정'){ section='s'; continue; }
-    if(h==='초보자 팁' || h==='초보 tip' || h==='팁' || h==='주의사항'){ section='t'; continue; }
-    if(section==='i') ingredients.push(clean(line));
-    else if(section==='s') steps.push(clean(line));
-    else if(section==='t') tips.push(clean(line));
+    var line=lines[i],h=heading(line);
+    if(/^(한 줄 소개|간단 소개|요리 소개|소개)$/.test(h)){section='d';continue;}
+    if(/^(재료|재료 준비|재료 및 양념|재료 목록|양념|양념장|추가 구매 재료)$/.test(h)){section='i';continue;}
+    if(/^(만드는 법|만드는 방법|조리 순서|조리법|요리 과정|조리 과정)$/.test(h)){section='s';continue;}
+    if(/^(초보자 팁|초보 tip|팁|주의사항)$/.test(h)){section='t';continue;}
+    if(/^\[.*\]$/.test(line)||/^【.*】$/.test(line)){section='';continue;}
+    if(section==='d'&&!desc)desc=clean(line);
+    else if(section==='i')ingredients.push(clean(line));
+    else if(section==='s')steps.push(clean(line));
+    else if(section==='t')tips.push(clean(line));
   }
-
-  if(!ingredients.length){
-    var ri=lines.findIndex(function(x){return /재료/.test(x);});
-    if(ri>=0) for(var j=ri+1;j<lines.length;j++){
-      if(/만드는\s*법|만드는\s*방법|조리\s*순서|조리법/.test(lines[j])) break;
-      if(!/^(인분|예상 조리시간|조리시간|소요시간|난이도)/i.test(lines[j])) ingredients.push(clean(lines[j]));
-    }
-  }
-  if(!steps.length){
-    var rs=lines.findIndex(function(x){return /만드는\s*법|만드는\s*방법|조리\s*순서|조리법|요리\s*과정/.test(x);});
-    if(rs>=0) for(var k=rs+1;k<lines.length;k++){
-      if(/초보자\s*팁|초보\s*TIP|주의사항|팁/i.test(lines[k])) break;
-      steps.push(clean(lines[k]));
-    }
-  }
-
-  ingredients=ingredients.map(clean).filter(Boolean);
-  steps=steps.map(clean).filter(Boolean);
-  tips=tips.map(clean).filter(Boolean);
-
-  if(!ingredients.length || !steps.length){
-    alert('재료 또는 조리순서를 찾지 못했어요.\n\n[재료]와 [만드는 법]이 포함된 레시피 전체를 붙여넣어 주세요 😊');
-    return;
-  }
-
+  ingredients=ingredients.filter(function(x){return x&&!/^(인분|조리시간|난이도)\s*[:：]/i.test(x);});
+  steps=steps.filter(Boolean);tips=tips.filter(Boolean);
+  if(!ingredients.length||!steps.length){alert('재료 또는 조리순서를 정확히 찾지 못했어요. [재료], [만드는 법] 항목이 있는 레시피 전체를 붙여넣어 주세요 😊');return;}
+  if(!desc)desc=name+'의 맛을 살린 집밥 레시피예요. 재료와 조리 순서를 따라 차근차근 만들어 보세요.';
   var custom=[];
-  try{
-    custom=JSON.parse(localStorage.getItem('mujiCustomRecipes') || '[]');
-    if(!Array.isArray(custom)) custom=[];
-  }catch(e){ custom=[]; }
-
-  var key=titleKey(name);
-  custom=custom.filter(function(r){ return titleKey(r.name||'') !== key; });
-
-  var item={
-    id:'custom_'+Date.now(),
-    cat:'내 레시피',
-    icon:'🍳',
-    name:name,
-    time:time,
-    level:level,
-    desc:'내가 저장한 레시피',
-    baseServings:serving,
-    ingredients:ingredients,
-    steps:steps,
-    tip:(tips.length ? tips.join(' ') : '재료의 양과 불 조절을 확인하면서 천천히 조리해 주세요.')
-  };
-
-  custom.unshift(item);
-  localStorage.setItem('mujiCustomRecipes',JSON.stringify(custom));
-
-  if(typeof recipes!=='undefined'){
-    recipes=recipes.filter(function(r){ return r.cat!=='내 레시피' || titleKey(r.name||'') !== key; });
-    recipes.unshift(item);
-  }
-
-  // iPhone/iPad 홈 화면 앱에서도 확실히 보이도록 자체 저장 완료 토스트를 먼저 표시
+  try{custom=JSON.parse(localStorage.getItem('mujiCustomRecipes')||'[]');if(!Array.isArray(custom))custom=[];}catch(e){custom=[];}
+  var key=titleKey(name);custom=custom.filter(function(r){return titleKey(r.name||'')!==key;});
+  var item={id:'custom_'+Date.now(),cat:'내 레시피',icon:iconFor(name),name:name,time:time,level:level,desc:desc,baseServings:serving,ingredients:ingredients,steps:steps,tip:tips.length?tips.join(' '):'재료의 양과 불 조절을 확인하면서 천천히 조리해 주세요.'};
+  custom.unshift(item);localStorage.setItem('mujiCustomRecipes',JSON.stringify(custom));
+  if(typeof recipes!=='undefined'){recipes=recipes.filter(function(r){return r.cat!=='내 레시피'||titleKey(r.name||'')!==key;});recipes.unshift(item);}
   var toast=document.getElementById('mujiSaveToast');
-  if(!toast){
-    toast=document.createElement('div');
-    toast.id='mujiSaveToast';
-    toast.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:99999;background:#222;color:#fff;padding:14px 18px;border-radius:14px;font-size:15px;font-weight:700;line-height:1.5;box-shadow:0 6px 24px rgba(0,0,0,.22);text-align:center;min-width:230px;max-width:85%;';
-    document.body.appendChild(toast);
-  }
-  toast.innerHTML='✅ 저장됐어요!<br><span style="font-weight:500;font-size:13px;">「'+name+'」 레시피가 내 레시피에 저장됐어요.</span>';
-  toast.style.display='block';
-  clearTimeout(window.mujiSaveToastTimer);
-  window.mujiSaveToastTimer=setTimeout(function(){ toast.style.display='none'; },2500);
-
-  if(box) box.value='';
-  closePasteRecipe();
-  if(typeof render==='function') render();
+  if(!toast){toast=document.createElement('div');toast.id='mujiSaveToast';toast.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:99999;background:#222;color:#fff;padding:14px 18px;border-radius:14px;font-size:15px;font-weight:700;line-height:1.5;box-shadow:0 6px 24px rgba(0,0,0,.22);text-align:center;min-width:230px;max-width:85%;';document.body.appendChild(toast);}
+  toast.innerHTML='✅ 저장됐어요!<br><span style="font-weight:500;font-size:13px;">「'+name+'」 레시피가 내 레시피에 저장됐어요.</span>';toast.style.display='block';
+  clearTimeout(window.mujiSaveToastTimer);window.mujiSaveToastTimer=setTimeout(function(){toast.style.display='none';},2500);
+  if(box)box.value='';closePasteRecipe();if(typeof render==='function')render();
 };
 </script>
 
