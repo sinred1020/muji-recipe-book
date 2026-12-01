@@ -187,6 +187,7 @@ try {
       return String(s || "")
         .replace(/\\/g,"")
         .replace(/^\s*[🍳📌]+\s*/,"")
+        .replace(/^[^\p{L}\p{N}]+/u,"")
         .replace(/^#+\s*/,"")
         .replace(/^\*+\s*/,"").replace(/\s*\*+$/,"")
         .replace(/^_+\s*/,"").replace(/\s*_+$/,"")
