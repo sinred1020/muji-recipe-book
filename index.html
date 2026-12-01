@@ -247,6 +247,7 @@ function toggleFav(id,e){
  if(i>=0)fav.splice(i,1); else fav.push(id);
  localStorage.setItem("recipeFav",JSON.stringify(fav)); render();
 }
+function displayRecipeTitle(value){return String(value||"").replace(/^[^\p{L}\p{N}]+/u,"").replace(/^[\s\u00A0]+/,"").trim();}
 function render(){
  const q=document.getElementById("search").value.trim().toLowerCase();
  const list=recipes.filter(r=>(active==="전체"||r.cat===active)&&(!q||(r.name).toLowerCase().includes(q)));
@@ -256,7 +257,7 @@ function render(){
   <article class="card" onclick="openRecipe('${r.id}')">
     <button class="heart ${fav.includes(r.id)?"on":""}" onclick="toggleFav('${r.id}',event)">${fav.includes(r.id)?"♥":"♡"}</button>
     <div class="icon">${r.icon}</div>
-    <h3>${r.name}</h3>
+    <h3>${displayRecipeTitle(r.name)}</h3>
     <div class="desc">${r.desc}</div>
     <div class="meta"><span class="tag">👥 2인분</span><span class="tag">⏱ ${r.time}</span><span class="tag">난이도 ${r.level}</span></div>
   </article>`).join("");
